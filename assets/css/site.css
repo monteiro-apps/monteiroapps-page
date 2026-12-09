@@ -334,3 +334,52 @@ body:has(.galeria[open]) { overflow: hidden; }
   .esq-arte__esteira span { width: 15px; height: 15px; font-size: 9px; }
   .esq-arte__selo { font-size: 10px; }
 }
+
+/* Página do Habitex (habitex-app/index.html) */
+.hx-hero { background: var(--grafite); color: var(--texto-escuro-suave); overflow: hidden; }
+.hx-hero .container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding-block: 64px; }
+.hx-hero h1 { color: var(--branco); font-size: clamp(34px, 5vw, 56px); margin: 18px 0 18px; }
+.hx-hero h1 span { color: var(--coral); }
+.hx-hero p { font-size: 18px; max-width: 560px; }
+.hx-app { display: inline-flex; align-items: center; gap: 12px; font: 600 15px var(--font-display); color: var(--branco); }
+.hx-app img { width: 48px; height: 48px; border-radius: 12px; }
+.hx-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 28px; }
+.hx-play { padding-inline: 24px; }
+.hx-selos { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hx-selos li { padding: 6px 12px; border-radius: var(--pilula); background: #2B2838; color: var(--lilas); font: 600 13px var(--font-body); }
+.hx-hero__telas { position: relative; height: 460px; }
+.hx-cel { position: absolute; top: 50%; width: auto; height: 92%; aspect-ratio: 540 / 1168; object-fit: cover; border: 6px solid #2B2838; border-radius: 28px; }
+.hx-cel--tras { right: 4%; transform: translateY(-50%) rotate(6deg); height: 82%; opacity: .9; }
+.hx-cel--frente { left: 8%; transform: translateY(-50%) rotate(-3deg); z-index: 2; }
+.hx-dores { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.hx-dores li { padding: 24px; border-radius: 24px; background: var(--branco); border: 1px solid var(--borda); display: flex; flex-direction: column; gap: 8px; }
+.hx-dores b { font: 700 20px var(--font-display); color: var(--grafite); letter-spacing: -0.02em; }
+.hx-dores b::after { content: ""; display: block; width: 32px; height: 3px; margin-top: 10px; border-radius: 3px; background: var(--coral); }
+.hx-funcao { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: center; padding-block: 28px; }
+.hx-funcao + .hx-funcao { border-top: 1px solid var(--borda); }
+.hx-funcao img { width: 100%; height: auto; border: 6px solid var(--grafite); border-radius: 28px; }
+.hx-funcao h3 { font-size: clamp(22px, 2.6vw, 28px); margin-bottom: 14px; }
+.hx-funcao ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
+.hx-funcao--inverte { grid-template-columns: 1fr 260px; }
+.hx-funcao--inverte img { order: 2; }
+.hx-passos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: p; }
+.hx-passos li { counter-increment: p; padding: 24px; border-radius: 24px; background: var(--branco); border: 1px solid var(--borda); display: flex; flex-direction: column; gap: 6px; }
+.hx-passos li::before { content: counter(p); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 8px; border-radius: 50%; background: var(--lavanda); color: var(--roxo-profundo); font: 700 18px var(--font-display); }
+.hx-passos b { font: 700 18px var(--font-display); color: var(--grafite); }
+.hx-final { background: var(--roxo); color: var(--lavanda); text-align: center; }
+.hx-final .container { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-block: 72px; }
+.hx-final img { border-radius: 18px; }
+.hx-final h2 { color: var(--branco); font-size: clamp(28px, 4vw, 42px); }
+.hx-final p { font-size: 18px; margin-bottom: 8px; }
+@media (max-width: 880px) {
+  .hx-hero .container { grid-template-columns: 1fr; padding-block: 48px 24px; }
+  .hx-hero__telas { height: 380px; }
+  .hx-dores, .hx-passos { grid-template-columns: 1fr; }
+  .hx-funcao, .hx-funcao--inverte { grid-template-columns: 1fr; gap: 24px; }
+  .hx-funcao img, .hx-funcao--inverte img { order: 0; width: 220px; margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .hx-hero__telas { height: 320px; }
+  .hx-play { width: 100%; }
+  .hx-acoes { align-items: stretch; }
+}
