@@ -4,7 +4,10 @@
 ══════════════════════════════════════════ */
 'use strict';
 
-const STORE_KEY = 'banca-demo-v1';
+// ?completo na URL abre a versão de divulgação (15 produtos e 30 dias de movimento).
+// Sem isso, a cliente começa com poucos produtos e quase nenhum movimento, para ir cadastrando.
+const DEMO_COMPLETA = new URLSearchParams(location.search).has('completo');
+const STORE_KEY = DEMO_COMPLETA ? 'minha-loja-demo-completa' : 'minha-loja-v1';
 
 const PAGAMENTOS = { dinheiro: 'Dinheiro', pix: 'Pix', cartao: 'Cartão' };
 
@@ -39,7 +42,7 @@ const ui = {
   vendaProdutoId: null,
   vendaQtd: 1,
   vendaPag: 'pix',
-  periodo: 30,
+  periodo: DEMO_COMPLETA ? 30 : 7,
   editandoId: null,
   confirmar: null,
 };
@@ -109,7 +112,7 @@ function carregar() {
       if (data && Array.isArray(data.produtos)) { db = data; return; }
     }
   } catch (e) { /* dados corrompidos: recria o exemplo */ }
-  db = gerarExemplo();
+  db = dadosIniciais();
   salvar();
 }
 
@@ -124,6 +127,49 @@ function salvar() {
 
 function novoId() { db.seq += 1; return db.seq; }
 function produtoPorId(id) { return db.produtos.find(p => p.id === Number(id)); }
+
+function dadosIniciais() { return DEMO_COMPLETA ? gerarExemplo() : gerarInicial(); }
+
+/* Começo pequeno para a cliente: 8 produtos com pouco estoque, uma entrada e algumas vendas
+   de ontem e de hoje, só para as telas não ficarem vazias. Ela cadastra o resto. */
+function gerarInicial() {
+  const d = { produtos: [], vendas: [], entradas: [], seq: 0 };
+  [
+    ['Jornal do dia',            'Jornais e revistas', 2.80, 4.50, 5, 12],
+    ['Água mineral 500 ml',      'Bebidas',            0.95, 3.00, 6, 17],
+    ['Refrigerante lata 350 ml', 'Bebidas',            2.70, 5.50, 6, 11],
+    ['Bala de goma (pacote)',    'Balas e doces',      1.20, 2.50, 5, 13],
+    ['Chiclete (unidade)',       'Balas e doces',      0.22, 0.50, 20, 40],
+    ['Chocolate ao leite 90 g',  'Balas e doces',      4.10, 7.50, 5, 3],
+    ['Cigarro (maço)',           'Cigarros e tabacaria', 8.90, 10.50, 5, 9],
+    ['Recarga de celular R$ 20', 'Recargas',           19.30, 20.00, 3, 2],
+  ].forEach(([nome, categoria, custo, preco, estoqueMin, estoque]) =>
+    d.produtos.push({ id: ++d.seq, nome, categoria, custo, preco, estoqueMin, estoque }));
+
+  const agora = Date.now();
+  const hoje0 = inicioDoDia(agora).getTime();
+  const ontem0 = hoje0 - 86400e3;
+  const H = 3600e3;
+  const prod = nome => d.produtos.find(p => p.nome === nome);
+  const entrada = (nome, qtd, ts) => { const p = prod(nome);
+    d.entradas.push({ id: ++d.seq, produtoId: p.id, nome: p.nome, qtd, custoUnit: p.custo, ts }); };
+  const venda = (nome, qtd, pagamento, ts) => { const p = prod(nome);
+    d.vendas.push({ id: ++d.seq, produtoId: p.id, nome: p.nome, qtd, precoUnit: p.preco, custoUnit: p.custo, pagamento, ts }); };
+  // hoje: vendas de alguns minutos atrás (nunca antes da meia-noite)
+  const atras = min => Math.max(hoje0 + 60e3, agora - min * 60e3);
+
+  entrada('Jornal do dia', 15, ontem0 + 6.5 * H);
+  entrada('Água mineral 500 ml', 12, ontem0 + 8 * H);
+  venda('Jornal do dia', 1, 'dinheiro', ontem0 + 7.2 * H);
+  venda('Água mineral 500 ml', 2, 'pix', ontem0 + 11 * H);
+  venda('Cigarro (maço)', 1, 'dinheiro', ontem0 + 15 * H);
+  venda('Refrigerante lata 350 ml', 1, 'cartao', ontem0 + 17.5 * H);
+  venda('Jornal do dia', 1, 'pix', atras(45));
+  venda('Bala de goma (pacote)', 2, 'dinheiro', atras(25));
+  venda('Água mineral 500 ml', 1, 'pix', atras(10));
+  d.vendas.sort((a, b) => a.ts - b.ts);
+  return d;
+}
 
 /* Gerador pseudoaleatório com semente: os dados de exemplo saem sempre parecidos */
 function mulberry32(a) {
@@ -761,10 +807,13 @@ function pedirConfirmacao(titulo, desc, botao, acao) {
 }
 
 function restaurarExemplo() {
-  pedirConfirmacao('Restaurar dados de exemplo?', 'Tudo o que foi cadastrado nesta demonstração será substituído pelos 15 produtos e 30 dias de exemplo.', 'Restaurar', () => {
-    db = gerarExemplo();
+  const desc = DEMO_COMPLETA
+    ? 'Tudo será substituído pelos 15 produtos e 30 dias de exemplo.'
+    : 'Tudo o que você cadastrou neste aparelho será apagado e o app volta ao começo, com 8 produtos de exemplo.';
+  pedirConfirmacao('Recomeçar do início?', desc, 'Recomeçar', () => {
+    db = dadosIniciais();
     salvar();
-    toast('Dados de exemplo restaurados');
+    toast('App recomeçado do início');
     renderAba();
   });
 }
