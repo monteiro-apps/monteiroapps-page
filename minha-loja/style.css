@@ -670,14 +670,18 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
   .topbar { padding-top: 16px; }
 }
 
-/* Vender | Vendas de hoje */
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 4px;
-  background: var(--roxo-claro); border-radius: 14px; }
-.seg-btn { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--roxo);
-  font-size: 15px; font-weight: 700; cursor: pointer; }
-.seg-btn.active { background: var(--surface); color: var(--text); }
-.seg-count:not(:empty) { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
-  margin-left: 4px; border-radius: 999px; background: var(--coral); color: #fff; font-size: 12px; }
+/* Vender | Vendas de hoje: dois botões grandes, no mesmo estilo dos botões do app */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 2px 0 14px; }
+.seg-btn {
+  min-height: 56px; border-radius: 14px; border: 2px solid var(--roxo-borda);
+  background: var(--surface); color: var(--roxo);
+  font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.seg-btn:active { transform: scale(.98); }
+.seg-btn.active { background: var(--roxo); border-color: var(--roxo); color: #fff; }
+.seg-count:not(:empty) { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px;
+  border-radius: 999px; background: var(--coral); color: #fff; font-size: 13px; }
 .mov-btn { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0;
   font: inherit; color: inherit; cursor: pointer; }
 .mov-btn:active { background: var(--roxo-claro); }
