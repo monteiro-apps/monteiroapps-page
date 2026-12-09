@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#5532E0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Minha Loja · Estoque e Lucro</title>
+  <meta name="claude:search" content="Protótipo de app para celular de controle de estoque e lucro para pequenos comércios, como bancas, mercadinhos e lojas de conveniência que vendem jornais, balas, bebidas, cigarros e recargas. Registra vendas rápidas por Dinheiro, Pix ou Cartão, entradas de mercadoria do fornecedor e cadastro de produtos com margem. Mostra lucro do dia e do mês, alerta de estoque baixo e relatórios com gráficos de barras, em roxo e coral." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235532E0'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='bold' font-size='34' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══════════════ TOPO ══════════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">L</div>
+      <div>
+        <div class="brand-name">Minha Loja</div>
+        <div class="brand-sub" id="hoje-label"></div>
+      </div>
+    </div>
+    <span class="demo-badge">Demonstração</span>
+  </header>
+
+  <main class="content" id="content">
+
+    <!-- ══════════════ INÍCIO ══════════════ -->
+    <section class="tab-content active" id="tab-inicio">
+      <div class="hero-card">
+        <div class="hero-label">Vendas de hoje</div>
+        <div class="hero-val" id="i-vendas-dia">R$ 0,00</div>
+        <div class="hero-meta" id="i-vendas-qtd"></div>
+      </div>
+
+      <div class="cards-row">
+        <div class="card">
+          <div class="card-label">Lucro de hoje</div>
+          <div class="card-val roxo" id="i-lucro-dia">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label" id="i-lucro-mes-label">Lucro do mês</div>
+          <div class="card-val roxo" id="i-lucro-mes">R$ 0,00</div>
+        </div>
+        <div class="card card-full">
+          <div class="card-label" id="i-gasto-mes-label">Gasto com mercadoria no mês</div>
+          <div class="card-val" id="i-gasto-mes">R$ 0,00</div>
+          <div class="card-hint" id="i-fat-mes"></div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="big-btn coral" data-action="goTab" data-tab="venda">
+          <span class="big-btn-icon">＋</span> Registrar venda
+        </button>
+        <button class="big-btn outline" data-action="goTab" data-tab="entrada">
+          <span class="big-btn-icon">⇣</span> Entrada de mercadoria
+        </button>
+      </div>
+
+      <div class="section-head">
+        <span>Estoque baixo</span>
+        <span class="section-count" id="i-baixo-count"></span>
+      </div>
+      <div id="i-estoque-baixo"></div>
+    </section>
+
+    <!-- ══════════════ PRODUTOS ══════════════ -->
+    <section class="tab-content" id="tab-produtos">
+      <div class="search-row">
+        <input type="search" id="p-busca" placeholder="Buscar produto ou categoria" autocomplete="off" />
+      </div>
+      <div class="chips" id="p-categorias"></div>
+      <button class="big-btn roxo" data-action="novoProduto">
+        <span class="big-btn-icon">＋</span> Novo produto
+      </button>
+      <div class="section-head">
+        <span>Produtos</span>
+        <span class="section-count" id="p-count"></span>
+      </div>
+      <div id="p-lista"></div>
+    </section>
+
+    <!-- ══════════════ VENDA ══════════════ -->
+    <section class="tab-content" id="tab-venda">
+      <div class="search-row">
+        <input type="search" id="v-busca" placeholder="Buscar produto para vender" autocomplete="off" />
+      </div>
+      <p class="hint-text">Toque no produto para registrar a venda.</p>
+      <div class="prod-grid" id="v-grid"></div>
+
+      <div class="section-head">
+        <span>Vendas de hoje</span>
+        <span class="section-count" id="v-hoje-total"></span>
+      </div>
+      <div class="pag-resumo" id="v-pag-resumo"></div>
+      <div class="list-card" id="v-hoje-lista"></div>
+    </section>
+
+    <!-- ══════════════ ENTRADA ══════════════ -->
+    <section class="tab-content" id="tab-entrada">
+      <div class="form-card">
+        <div class="form-title">Compra do fornecedor</div>
+        <div class="form-group">
+          <label for="e-produto">Produto</label>
+          <select id="e-produto"></select>
+        </div>
+        <div class="form-group">
+          <label for="e-qtd">Quantidade</label>
+          <div class="stepper">
+            <button class="step-btn" data-action="entradaQtd" data-dir="-1" aria-label="Diminuir">−</button>
+            <input type="number" id="e-qtd" value="1" min="1" inputmode="numeric" />
+            <button class="step-btn" data-action="entradaQtd" data-dir="1" aria-label="Aumentar">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="e-custo">Custo pago por unidade (R$)</label>
+          <input type="number" id="e-custo" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
+        </div>
+        <div class="form-group">
+          <label for="e-data">Data da compra</label>
+          <input type="date" id="e-data" />
+        </div>
+        <div class="preview-box" id="e-preview"></div>
+        <button class="big-btn roxo" data-action="registrarEntrada">Registrar entrada</button>
+      </div>
+
+      <div class="section-head"><span>Entradas recentes</span></div>
+      <div class="list-card" id="e-lista"></div>
+    </section>
+
+    <!-- ══════════════ RELATÓRIOS ══════════════ -->
+    <section class="tab-content" id="tab-relatorios">
+      <div class="chips chips-periodo" id="r-periodo">
+        <button class="chip" data-action="periodo" data-dias="7">7 dias</button>
+        <button class="chip active" data-action="periodo" data-dias="30">30 dias</button>
+        <button class="chip" data-action="periodo" data-dias="mes">Este mês</button>
+      </div>
+
+      <div class="cards-row">
+        <div class="card">
+          <div class="card-label">Faturamento</div>
+          <div class="card-val" id="r-fat">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Lucro</div>
+          <div class="card-val roxo" id="r-lucro">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Gasto com mercadoria</div>
+          <div class="card-val" id="r-gasto">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Margem média</div>
+          <div class="card-val" id="r-margem">0%</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Lucro por dia</div>
+        <div class="chart-sub" id="r-dia-sub"></div>
+        <div class="chart" id="r-chart-dia"></div>
+        <details class="chart-table">
+          <summary>Ver os números</summary>
+          <div id="r-tabela-dia"></div>
+        </details>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Lucro por mês</div>
+        <div class="chart-sub" id="r-mes-sub"></div>
+        <div class="chart" id="r-chart-mes"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Produtos mais vendidos</div>
+        <div class="chart-sub">Quantidade vendida no período</div>
+        <div id="r-top"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Gasto x faturamento</div>
+        <div class="chart-sub">Por mês: quanto entrou de vendas e quanto saiu em mercadoria</div>
+        <div class="legend">
+          <span><i class="dot roxo"></i>Faturamento</span>
+          <span><i class="dot coral"></i>Gasto com mercadoria</span>
+        </div>
+        <div class="chart" id="r-chart-gxf"></div>
+        <div id="r-gxf-resumo"></div>
+      </div>
+
+      <button class="big-btn outline small" data-action="restaurar">Restaurar dados de exemplo</button>
+    </section>
+
+    <footer class="footer">Feito por <strong>Monteiro Apps</strong></footer>
+  </main>
+
+  <!-- ══════════════ BARRA DE NAVEGAÇÃO ══════════════ -->
+  <nav class="tabbar">
+    <button class="tab-btn active" data-action="goTab" data-tab="inicio">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      Início
+    </button>
+    <button class="tab-btn" data-action="goTab" data-tab="produtos">
+      <svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg>
+      Produtos
+    </button>
+    <button class="tab-btn tab-venda" data-action="goTab" data-tab="venda">
+      <span class="tab-venda-circle">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      Vender
+    </button>
+    <button class="tab-btn" data-action="goTab" data-tab="entrada">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+      Entrada
+    </button>
+    <button class="tab-btn" data-action="goTab" data-tab="relatorios">
+      <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
+      Relatórios
+    </button>
+  </nav>
+
+  <!-- ══════════════ MODAL: VENDA ══════════════ -->
+  <div class="modal-bg" id="modal-venda">
+    <div class="modal">
+      <div class="modal-grip"></div>
+      <div class="modal-section-label">Nova venda</div>
+      <div class="modal-title" id="mv-nome"></div>
+      <div class="modal-meta" id="mv-meta"></div>
+
+      <label class="field-label">Quantidade</label>
+      <div class="stepper stepper-lg">
+        <button class="step-btn" data-action="vendaQtd" data-dir="-1" aria-label="Diminuir">−</button>
+        <input type="number" id="mv-qtd" value="1" min="1" inputmode="numeric" />
+        <button class="step-btn" data-action="vendaQtd" data-dir="1" aria-label="Aumentar">+</button>
+      </div>
+
+      <label class="field-label">Forma de pagamento</label>
+      <div class="pag-row">
+        <button class="pag-btn" data-action="vendaPag" data-pag="dinheiro">💵<span>Dinheiro</span></button>
+        <button class="pag-btn" data-action="vendaPag" data-pag="pix">⚡<span>Pix</span></button>
+        <button class="pag-btn" data-action="vendaPag" data-pag="cartao">💳<span>Cartão</span></button>
+      </div>
+
+      <div class="total-box">
+        <span>Total</span>
+        <strong id="mv-total">R$ 0,00</strong>
+      </div>
+      <div class="form-error" id="mv-erro"></div>
+
+      <button class="big-btn coral" data-action="confirmarVenda">Confirmar venda</button>
+      <button class="link-btn" data-action="fecharModais">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ MODAL: PRODUTO ══════════════ -->
+  <div class="modal-bg" id="modal-produto">
+    <div class="modal">
+      <div class="modal-grip"></div>
+      <div class="modal-title" id="mp-titulo">Novo produto</div>
+      <div class="form-group">
+        <label for="mp-nome">Nome</label>
+        <input type="text" id="mp-nome" placeholder="Ex: Água mineral 500 ml" autocomplete="off" maxlength="60" />
+      </div>
+      <div class="form-group">
+        <label for="mp-categoria">Categoria</label>
+        <input type="text" id="mp-categoria" list="lista-categorias" placeholder="Ex: Bebidas" autocomplete="off" maxlength="40" />
+        <datalist id="lista-categorias"></datalist>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="mp-custo">Custo (R$)</label>
+          <input type="number" id="mp-custo" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
+        </div>
+        <div class="form-group">
+          <label for="mp-preco">Preço de venda (R$)</label>
+          <input type="number" id="mp-preco" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
+        </div>
+      </div>
+      <div class="preview-box" id="mp-margem"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="mp-min">Estoque mínimo</label>
+          <input type="number" id="mp-min" min="0" step="1" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="form-group" id="mp-estoque-group">
+          <label for="mp-estoque">Estoque inicial</label>
+          <input type="number" id="mp-estoque" min="0" step="1" inputmode="numeric" placeholder="0" />
+        </div>
+      </div>
+      <div class="modal-meta" id="mp-estoque-info"></div>
+      <div class="form-error" id="mp-erro"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" data-action="fecharModais">Cancelar</button>
+        <button class="btn-save" data-action="salvarProduto">Salvar</button>
+      </div>
+      <button class="link-btn danger" id="mp-excluir" data-action="excluirProduto">Excluir produto</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ MODAL: CONFIRMAÇÃO ══════════════ -->
+  <div class="modal-bg center" id="modal-confirm">
+    <div class="modal modal-confirm">
+      <div class="modal-title" id="mc-titulo">Tem certeza?</div>
+      <div class="modal-meta" id="mc-desc"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" data-action="fecharModais">Voltar</button>
+        <button class="btn-save danger" id="mc-ok" data-action="confirmarOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
