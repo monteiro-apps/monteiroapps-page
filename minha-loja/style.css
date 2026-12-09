@@ -669,3 +669,18 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
   }
   .topbar { padding-top: 16px; }
 }
+
+/* Vender | Vendas de hoje */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 4px;
+  background: var(--roxo-claro); border-radius: 14px; }
+.seg-btn { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--roxo);
+  font-size: 15px; font-weight: 700; cursor: pointer; }
+.seg-btn.active { background: var(--surface); color: var(--text); }
+.seg-count:not(:empty) { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  margin-left: 4px; border-radius: 999px; background: var(--coral); color: #fff; font-size: 12px; }
+.mov-btn { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0;
+  font: inherit; color: inherit; cursor: pointer; }
+.mov-btn:active { background: var(--roxo-claro); }
+.hero-card[data-action] { cursor: pointer; }
+.hero-link { float: right; font-size: 12px; opacity: .9; }
+[hidden] { display: none !important; }

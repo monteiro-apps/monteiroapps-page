@@ -42,6 +42,8 @@ const ui = {
   vendaProdutoId: null,
   vendaQtd: 1,
   vendaPag: 'pix',
+  vendaModo: 'vender',     // 'vender' ou 'hoje' (lista das vendas do dia)
+  vendaEditId: null,       // venda sendo corrigida
   periodo: DEMO_COMPLETA ? 30 : 7,
   editandoId: null,
   confirmar: null,
@@ -531,6 +533,11 @@ function desfazerEntrada(id) {
    4. VENDA
 ══════════════════════════════════════════ */
 function renderVenda() {
+  document.querySelectorAll('#tab-venda .seg-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.modo === ui.vendaModo));
+  $('v-modo-vender').hidden = ui.vendaModo !== 'vender';
+  $('v-modo-hoje').hidden = ui.vendaModo !== 'hoje';
+
   // Produtos mais vendidos nos últimos 30 dias aparecem primeiro
   const desde = Date.now() - 30 * 86400e3;
   const freq = {};
@@ -554,46 +561,89 @@ function renderVenda() {
 
   const hoje0 = inicioDoDia(Date.now()).getTime();
   const hoje = entre(db.vendas, hoje0, hoje0 + 86400e3).sort((a, b) => b.ts - a.ts);
+  $('v-seg-count').textContent = hoje.length || '';
   $('v-hoje-total').textContent = brl(soma(hoje, totalVenda));
   $('v-pag-resumo').innerHTML = Object.entries(PAGAMENTOS).map(([k, nome]) =>
     `<div><span>${nome}</span><b>${brl(soma(hoje.filter(v => v.pagamento === k), totalVenda))}</b></div>`).join('');
   $('v-hoje-lista').innerHTML = hoje.length
     ? hoje.map(v => `
-      <div class="mov-item">
+      <button class="mov-item mov-btn" data-action="editarVenda" data-id="${v.id}">
         <div class="mov-main">
           <div class="mov-desc">${v.qtd > 1 ? v.qtd + '× ' : ''}${escapeHtml(v.nome)}</div>
           <div class="mov-meta">${fmtHora(v.ts)} · ${PAGAMENTOS[v.pagamento]} · lucro ${brl(lucroVenda(v))}</div>
         </div>
         <div class="mov-right">
           <div class="mov-val">${brl(totalVenda(v))}</div>
-          <button class="undo-btn" data-action="desfazerVenda" data-id="${v.id}">Desfazer</button>
+          <span class="undo-btn">Editar</span>
         </div>
-      </div>`).join('')
+      </button>`).join('')
     : '<div class="empty-state">Nenhuma venda hoje ainda.</div>';
 }
 
 function abrirVenda(id) {
   const p = produtoPorId(id);
   if (!p) return;
+  ui.vendaEditId = null;
   ui.vendaProdutoId = p.id;
   ui.vendaQtd = 1;
-  $('mv-nome').textContent = p.nome;
-  $('mv-meta').textContent = `${brl(p.preco)} a unidade · ${num(p.estoque)} em estoque`;
+  $('mv-label').textContent = 'Nova venda';
+  $('mv-prod-wrap').hidden = true;
+  $('mv-excluir').hidden = true;
+  $('mv-ok').textContent = 'Confirmar venda';
   $('mv-erro').textContent = '';
   atualizarVenda();
   abrirModal('modal-venda');
 }
 
-function atualizarVenda() {
+/* Corrigir uma venda já lançada: produto, quantidade e pagamento */
+function vendaEditada() { return ui.vendaEditId ? db.vendas.find(v => v.id === ui.vendaEditId) : null; }
+
+// Quanto dá para vender: o estoque atual mais o que a venda em edição já tirou desse produto
+function disponivelVenda(p) {
+  const v = vendaEditada();
+  return p.estoque + (v && v.produtoId === p.id ? v.qtd : 0);
+}
+
+// Na correção, o mesmo produto mantém o preço do momento da venda
+function precoVenda(p) {
+  const v = vendaEditada();
+  return v && v.produtoId === p.id ? v.precoUnit : p.preco;
+}
+
+function editarVenda(id) {
+  const v = db.vendas.find(x => x.id === Number(id));
+  if (!v) return;
+  ui.vendaEditId = v.id;
+  ui.vendaProdutoId = v.produtoId;
+  ui.vendaQtd = v.qtd;
+  ui.vendaPag = v.pagamento;
+  const opcoes = [...db.produtos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (!produtoPorId(v.produtoId)) opcoes.unshift({ id: v.produtoId, nome: v.nome + ' (excluído)' });
+  $('mv-produto').innerHTML = opcoes.map(p =>
+    `<option value="${p.id}" ${p.id === v.produtoId ? 'selected' : ''}>${escapeHtml(p.nome)}</option>`).join('');
+  $('mv-label').textContent = `Corrigir venda das ${fmtHora(v.ts)}`;
+  $('mv-prod-wrap').hidden = false;
+  $('mv-excluir').hidden = false;
+  $('mv-ok').textContent = 'Salvar correção';
+  $('mv-erro').textContent = '';
+  atualizarVenda();
+  abrirModal('modal-venda');
+}
+
+function atualizarVenda(mexerNoCampo = true) {
   const p = produtoPorId(ui.vendaProdutoId);
   if (!p) return;
-  $('mv-qtd').value = ui.vendaQtd;
-  $('mv-total').textContent = brl(ui.vendaQtd * p.preco);
+  const disp = disponivelVenda(p);
+  $('mv-nome').textContent = p.nome;
+  $('mv-meta').textContent = `${brl(precoVenda(p))} a unidade · ${num(disp)} disponíveis`;
+  if (mexerNoCampo) $('mv-qtd').value = ui.vendaQtd;
+  $('mv-total').textContent = brl(ui.vendaQtd * precoVenda(p));
   document.querySelectorAll('.pag-btn').forEach(b => b.classList.toggle('active', b.dataset.pag === ui.vendaPag));
-  $('mv-erro').textContent = ui.vendaQtd > p.estoque ? `Só há ${num(p.estoque)} em estoque.` : '';
+  $('mv-erro').textContent = ui.vendaQtd > disp ? `Só há ${num(disp)} em estoque.` : '';
 }
 
 function confirmarVenda() {
+  if (ui.vendaEditId) return salvarCorrecaoVenda();
   const p = produtoPorId(ui.vendaProdutoId);
   if (!p) return;
   const qtd = ui.vendaQtd;
@@ -611,15 +661,45 @@ function confirmarVenda() {
   renderVenda();
 }
 
+function salvarCorrecaoVenda() {
+  const v = vendaEditada();
+  const p = produtoPorId(ui.vendaProdutoId);
+  if (!v) return fecharModais();
+  if (!p) { $('mv-erro').textContent = 'Escolha um produto que ainda existe.'; return; }
+  const qtd = ui.vendaQtd;
+  if (!(qtd > 0)) return;
+  if (qtd > disponivelVenda(p)) { $('mv-erro').textContent = `Só há ${num(disponivelVenda(p))} em estoque.`; return; }
+
+  // devolve ao estoque o que a venda tinha tirado e tira de novo com os dados corrigidos
+  const antigo = produtoPorId(v.produtoId);
+  if (antigo) antigo.estoque += v.qtd;
+  if (p.id !== v.produtoId) { v.precoUnit = p.preco; v.custoUnit = p.custo; }
+  v.produtoId = p.id;
+  v.nome = p.nome;
+  v.qtd = qtd;
+  v.pagamento = ui.vendaPag;
+  p.estoque -= qtd;
+  salvar();
+  fecharModais();
+  toast('Venda corrigida');
+  renderAba();
+}
+
+function excluirVenda() {
+  const id = ui.vendaEditId;
+  fecharModais();
+  desfazerVenda(id);
+}
+
 function desfazerVenda(id) {
   const v = db.vendas.find(x => x.id === Number(id));
   if (!v) return;
-  pedirConfirmacao('Desfazer venda?', `${v.qtd}× "${v.nome}" (${brl(totalVenda(v))}) volta para o estoque.`, 'Desfazer', () => {
+  pedirConfirmacao('Excluir esta venda?', `${v.qtd}× "${v.nome}" (${brl(totalVenda(v))}) sai das vendas e volta para o estoque.`, 'Excluir', () => {
     const p = produtoPorId(v.produtoId);
     if (p) p.estoque += v.qtd;
     db.vendas = db.vendas.filter(x => x.id !== v.id);
     salvar();
-    toast('Venda desfeita');
+    toast('Venda excluída');
     renderAba();
   });
 }
@@ -824,7 +904,7 @@ function restaurarExemplo() {
 function handleAction(action, t) {
   const id = t.dataset.id;
   const acoes = {
-    goTab: () => irPara(t.dataset.tab),
+    goTab: () => { if (t.dataset.tab === 'venda') ui.vendaModo = 'vender'; irPara(t.dataset.tab); },
     repor: () => { irPara('entrada'); renderEntrada(Number(id)); },
     categoria: () => { ui.categoria = t.dataset.cat; renderProdutos(); },
     novoProduto: () => abrirProduto(null),
@@ -843,6 +923,10 @@ function handleAction(action, t) {
     vendaPag: () => { ui.vendaPag = t.dataset.pag; atualizarVenda(); },
     confirmarVenda,
     desfazerVenda: () => desfazerVenda(id),
+    editarVenda: () => editarVenda(id),
+    excluirVenda,
+    vendaModo: () => { ui.vendaModo = t.dataset.modo; renderVenda(); },
+    verVendasHoje: () => { ui.vendaModo = 'hoje'; irPara('venda'); },
     periodo: () => { ui.periodo = t.dataset.dias === 'mes' ? 'mes' : Number(t.dataset.dias); renderRelatorios(); },
     restaurar: restaurarExemplo,
     fecharModais,
@@ -878,11 +962,11 @@ function bindEvents() {
 
   $('mv-qtd').addEventListener('input', ev => {
     ui.vendaQtd = Math.max(1, parseInt(ev.target.value, 10) || 1);
-    const p = produtoPorId(ui.vendaProdutoId);
-    if (p) {
-      $('mv-total').textContent = brl(ui.vendaQtd * p.preco);
-      $('mv-erro').textContent = ui.vendaQtd > p.estoque ? `Só há ${num(p.estoque)} em estoque.` : '';
-    }
+    atualizarVenda(false);
+  });
+  $('mv-produto').addEventListener('change', ev => {
+    ui.vendaProdutoId = Number(ev.target.value);
+    atualizarVenda();
   });
 }
 
