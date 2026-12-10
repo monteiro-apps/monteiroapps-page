@@ -671,12 +671,12 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
 }
 
 /* Vender | Vendas de hoje: dois botões grandes, no mesmo estilo dos botões do app */
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 2px 0 14px; }
+.seg { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; margin: 2px 0 14px; }
 .seg-btn {
   min-height: 56px; border-radius: 14px; border: 2px solid var(--roxo-borda);
   background: var(--surface); color: var(--roxo);
   font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px;
 }
 .seg-btn:active { transform: scale(.98); }
 .seg-btn.active { background: var(--roxo); border-color: var(--roxo); color: #fff; }
@@ -688,3 +688,17 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .hero-card[data-action] { cursor: pointer; }
 .hero-link { float: right; font-size: 12px; opacity: .9; }
 [hidden] { display: none !important; }
+
+/* Aviso de teste */
+.teste-aviso { display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 8px 16px; background: var(--coral-claro); color: var(--text); font-size: 13px; line-height: 1.35;
+  border-bottom: 1px solid #FFD9D4; }
+.teste-aviso b { font-weight: 700; }
+.teste-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex-shrink: 0; }
+
+/* Cabeçalho de cada dia na lista do mês */
+.dia-head { display: flex; justify-content: space-between; align-items: baseline;
+  padding: 14px 0 6px; border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.dia-head:first-child { padding-top: 4px; }
+.dia-head b { color: var(--roxo); font-size: 13px; letter-spacing: 0; }

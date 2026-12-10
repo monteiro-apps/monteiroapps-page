@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235532E0'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='bold' font-size='34' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -29,6 +29,10 @@
     </div>
     <span class="demo-badge">Demonstração</span>
   </header>
+  <div class="teste-aviso" role="note">
+    <span class="teste-ponto"></span>
+    <span><b>Protótipo em teste por 7 dias.</b> Use à vontade para conhecer o app.</span>
+  </div>
 
   <main class="content" id="content">
 
@@ -92,7 +96,8 @@
     <section class="tab-content" id="tab-venda">
       <div class="seg" role="tablist">
         <button class="seg-btn active" data-action="vendaModo" data-modo="vender">Vender</button>
-        <button class="seg-btn" data-action="vendaModo" data-modo="hoje">Vendas de hoje <span class="seg-count" id="v-seg-count"></span></button>
+        <button class="seg-btn" data-action="vendaModo" data-modo="hoje">Hoje <span class="seg-count" id="v-seg-count"></span></button>
+        <button class="seg-btn" data-action="vendaModo" data-modo="mes">Mês <span class="seg-count" id="v-seg-mes"></span></button>
       </div>
 
       <div id="v-modo-vender">
@@ -103,9 +108,9 @@
       <div class="prod-grid" id="v-grid"></div>
       </div>
 
-      <div id="v-modo-hoje" hidden>
+      <div id="v-modo-lista" hidden>
         <div class="section-head">
-          <span>Total de hoje</span>
+          <span id="v-lista-titulo">Total de hoje</span>
           <span class="section-count" id="v-hoje-total"></span>
         </div>
         <div class="pag-resumo" id="v-pag-resumo"></div>
@@ -337,6 +342,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="script.js?v=3"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

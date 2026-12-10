@@ -536,7 +536,7 @@ function renderVenda() {
   document.querySelectorAll('#tab-venda .seg-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.modo === ui.vendaModo));
   $('v-modo-vender').hidden = ui.vendaModo !== 'vender';
-  $('v-modo-hoje').hidden = ui.vendaModo !== 'hoje';
+  $('v-modo-lista').hidden = ui.vendaModo === 'vender';
 
   // Produtos mais vendidos nos últimos 30 dias aparecem primeiro
   const desde = Date.now() - 30 * 86400e3;
@@ -559,14 +559,46 @@ function renderVenda() {
       </button>`).join('')
     : '<div class="empty-state" style="grid-column:1/-1">Nenhum produto encontrado.</div>';
 
-  const hoje0 = inicioDoDia(Date.now()).getTime();
+  const agora = new Date();
+  const hoje0 = inicioDoDia(agora).getTime();
+  const mes0 = new Date(agora.getFullYear(), agora.getMonth(), 1).getTime();
+  const mes1 = new Date(agora.getFullYear(), agora.getMonth() + 1, 1).getTime();
   const hoje = entre(db.vendas, hoje0, hoje0 + 86400e3).sort((a, b) => b.ts - a.ts);
+  const mes = entre(db.vendas, mes0, mes1).sort((a, b) => b.ts - a.ts);
   $('v-seg-count').textContent = hoje.length || '';
-  $('v-hoje-total').textContent = brl(soma(hoje, totalVenda));
+  $('v-seg-mes').textContent = mes.length || '';
+  if (ui.vendaModo === 'vender') return;
+
+  const doMes = ui.vendaModo === 'mes';
+  const vendas = doMes ? mes : hoje;
+  const nomeMes = agora.toLocaleDateString('pt-BR', { month: 'long' });
+  $('v-lista-titulo').textContent = doMes ? `Total de ${nomeMes}` : 'Total de hoje';
+  $('v-hoje-total').textContent = brl(soma(vendas, totalVenda));
   $('v-pag-resumo').innerHTML = Object.entries(PAGAMENTOS).map(([k, nome]) =>
-    `<div><span>${nome}</span><b>${brl(soma(hoje.filter(v => v.pagamento === k), totalVenda))}</b></div>`).join('');
-  $('v-hoje-lista').innerHTML = hoje.length
-    ? hoje.map(v => `
+    `<div><span>${nome}</span><b>${brl(soma(vendas.filter(v => v.pagamento === k), totalVenda))}</b></div>`).join('');
+
+  if (!vendas.length) {
+    $('v-hoje-lista').innerHTML = `<div class="empty-state">${doMes ? 'Nenhuma venda neste mês ainda.' : 'Nenhuma venda hoje ainda.'}</div>`;
+    return;
+  }
+  // No mês, as vendas ficam agrupadas por dia, com o total de cada dia
+  let html = '', diaAtual = null;
+  vendas.forEach(v => {
+    const dia = inicioDoDia(v.ts).getTime();
+    if (doMes && dia !== diaAtual) {
+      diaAtual = dia;
+      const doDia = vendas.filter(x => inicioDoDia(x.ts).getTime() === dia);
+      const rotulo = dia === hoje0 ? 'Hoje' : dia === hoje0 - 86400e3 ? 'Ontem'
+        : new Date(dia).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '');
+      html += `<div class="dia-head"><span>${rotulo}</span><b>${brl(soma(doDia, totalVenda))}</b></div>`;
+    }
+    html += itemVenda(v);
+  });
+  $('v-hoje-lista').innerHTML = html;
+}
+
+function itemVenda(v) {
+  return `
       <button class="mov-item mov-btn" data-action="editarVenda" data-id="${v.id}">
         <div class="mov-main">
           <div class="mov-desc">${v.qtd > 1 ? v.qtd + '× ' : ''}${escapeHtml(v.nome)}</div>
@@ -576,8 +608,7 @@ function renderVenda() {
           <div class="mov-val">${brl(totalVenda(v))}</div>
           <span class="undo-btn">Editar</span>
         </div>
-      </button>`).join('')
-    : '<div class="empty-state">Nenhuma venda hoje ainda.</div>';
+      </button>`;
 }
 
 function abrirVenda(id) {
@@ -621,7 +652,8 @@ function editarVenda(id) {
   if (!produtoPorId(v.produtoId)) opcoes.unshift({ id: v.produtoId, nome: v.nome + ' (excluído)' });
   $('mv-produto').innerHTML = opcoes.map(p =>
     `<option value="${p.id}" ${p.id === v.produtoId ? 'selected' : ''}>${escapeHtml(p.nome)}</option>`).join('');
-  $('mv-label').textContent = `Corrigir venda das ${fmtHora(v.ts)}`;
+  const ehHoje = inicioDoDia(v.ts).getTime() === inicioDoDia(Date.now()).getTime();
+  $('mv-label').textContent = ehHoje ? `Corrigir venda das ${fmtHora(v.ts)}` : `Corrigir venda de ${fmtDia(v.ts)} às ${fmtHora(v.ts)}`;
   $('mv-prod-wrap').hidden = false;
   $('mv-excluir').hidden = false;
   $('mv-ok').textContent = 'Salvar correção';
