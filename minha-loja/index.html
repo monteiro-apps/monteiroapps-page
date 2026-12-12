@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235532E0'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='bold' font-size='34' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=7" />
+<link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
 <div id="app">
@@ -52,6 +52,11 @@
 <div class="card-val" id="i-gasto-mes">R$ 0,00</div>
 <div class="card-hint" id="i-fat-mes"></div>
 </div>
+<div class="card card-full card-btn" data-action="verDespesas" role="button" tabindex="0">
+<div class="card-label"><span id="i-desp-mes-label">Despesas do mês</span><span class="hero-link roxo">ver ›</span></div>
+<div class="card-val" id="i-desp-mes">R$ 0,00</div>
+<div class="card-hint" id="i-res-mes"></div>
+</div>
 </div>
 <div class="quick-actions">
 <button class="big-btn coral" data-action="goTab" data-tab="venda">
@@ -60,9 +65,14 @@
 <button class="big-btn outline" data-action="goTab" data-tab="entrada">
 <span class="big-btn-icon">⇣</span> Entrada de mercadoria
 </button>
-<button class="big-btn outline" data-action="verFechamento">
-<span class="big-btn-icon">✓</span> Fechamento do dia
+<div class="acoes-2">
+<button class="big-btn outline" data-action="novaDespesa">
+<span class="big-btn-icon">＋</span> Despesa
 </button>
+<button class="big-btn outline" data-action="verFechamento">
+<span class="big-btn-icon">✓</span> Fechamento
+</button>
+</div>
 </div>
 <div class="section-head">
 <span>Estoque baixo</span>
@@ -142,6 +152,11 @@
 </div>
 </section>
 <section class="tab-content" id="tab-entrada">
+<div class="seg seg-2" role="tablist">
+<button class="seg-btn active" data-action="gastoModo" data-modo="merc">Mercadoria</button>
+<button class="seg-btn" data-action="gastoModo" data-modo="desp">Despesas</button>
+</div>
+<div id="e-modo-merc">
 <div class="form-card">
 <div class="form-title">Compra do fornecedor</div>
 <div class="form-group">
@@ -169,6 +184,36 @@
 </div>
 <div class="section-head"><span>Entradas recentes</span></div>
 <div class="list-card" id="e-lista"></div>
+</div>
+<div id="e-modo-desp" hidden>
+<div class="cards-row">
+<div class="card">
+<div class="card-label">Despesas de hoje</div>
+<div class="card-val" id="d-hoje">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="card-label" id="d-mes-label">Despesas do mês</div>
+<div class="card-val" id="d-mes">R$ 0,00</div>
+</div>
+</div>
+<button class="big-btn roxo" data-action="novaDespesa">
+<span class="big-btn-icon">＋</span> Nova despesa
+</button>
+<div class="chips" id="d-periodo">
+<button class="chip" data-action="despPeriodo" data-p="hoje">Hoje</button>
+<button class="chip" data-action="despPeriodo" data-p="mes">Este mês</button>
+<button class="chip" data-action="despPeriodo" data-p="30">30 dias</button>
+<button class="chip" data-action="despPeriodo" data-p="tudo">Tudo</button>
+<button class="chip" data-action="despPeriodo" data-p="datas">Escolher datas</button>
+</div>
+<div class="form-row" id="d-datas" hidden>
+<div class="form-group"><label for="d-de">De</label><input type="date" id="d-de" /></div>
+<div class="form-group"><label for="d-ate">Até</label><input type="date" id="d-ate" /></div>
+</div>
+<div class="form-group"><label for="d-categoria">Categoria</label><select id="d-categoria"></select></div>
+<div class="section-head"><span>Histórico de despesas</span><span class="section-count" id="d-filtro-total"></span></div>
+<div class="list-card" id="d-lista"></div>
+</div>
 </section>
 <section class="tab-content" id="tab-relatorios">
 <div class="seg seg-2" role="tablist">
@@ -187,7 +232,7 @@
 <div class="card-val" id="r-fat">R$ 0,00</div>
 </div>
 <div class="card">
-<div class="card-label">Lucro</div>
+<div class="card-label">Lucro bruto</div>
 <div class="card-val roxo" id="r-lucro">R$ 0,00</div>
 </div>
 <div class="card">
@@ -197,6 +242,14 @@
 <div class="card">
 <div class="card-label">Margem média</div>
 <div class="card-val" id="r-margem">0%</div>
+</div>
+<div class="card">
+<div class="card-label">Despesas</div>
+<div class="card-val" id="r-desp">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="card-label">Resultado estimado</div>
+<div class="card-val res-val" id="r-res">R$ 0,00</div>
 </div>
 </div>
 <div class="chart-card">
@@ -276,7 +329,7 @@ Vender
 </button>
 <button class="tab-btn" data-action="goTab" data-tab="entrada">
 <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
-Entrada
+Gastos
 </button>
 <button class="tab-btn" data-action="goTab" data-tab="relatorios">
 <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
@@ -328,6 +381,38 @@ Relatórios
 <button class="big-btn coral" id="mr-ok" data-action="confirmarVenda">Confirmar venda</button>
 <button class="link-btn" data-action="voltarCarrinho">Voltar e alterar</button>
 </div>
+</div>
+</div>
+<div class="modal-bg" id="modal-despesa">
+<div class="modal">
+<div class="modal-grip"></div>
+<div class="modal-title" id="md-titulo">Nova despesa</div>
+<div class="form-group">
+<label for="md-desc">Descrição</label>
+<input type="text" id="md-desc" placeholder="Ex: Conta de luz de dezembro" maxlength="60" autocomplete="off" />
+</div>
+<label class="field-label">Categoria</label>
+<div class="cat-grid" id="md-cats"></div>
+<div class="form-row">
+<div class="form-group">
+<label for="md-valor">Valor (R$)</label>
+<input type="number" id="md-valor" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
+</div>
+<div class="form-group">
+<label for="md-data">Data</label>
+<input type="date" id="md-data" />
+</div>
+</div>
+<div class="form-group">
+<label for="md-obs">Observação (opcional)</label>
+<input type="text" id="md-obs" placeholder="Ex: pago no Pix" maxlength="120" autocomplete="off" />
+</div>
+<div class="form-error" id="md-erro"></div>
+<div class="modal-actions">
+<button class="btn-cancel" data-action="fecharModais">Cancelar</button>
+<button class="btn-save" data-action="salvarDespesa">Salvar</button>
+</div>
+<button class="link-btn danger" id="md-excluir" data-action="excluirDespesa" hidden>Excluir despesa</button>
 </div>
 </div>
 <div class="modal-bg" id="modal-ajuste">
@@ -435,6 +520,6 @@ Relatórios
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
