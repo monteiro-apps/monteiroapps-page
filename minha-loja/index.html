@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235532E0'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='bold' font-size='34' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=5" />
+<link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
 <div id="app">
@@ -68,6 +68,11 @@
 <div id="i-estoque-baixo"></div>
 </section>
 <section class="tab-content" id="tab-produtos">
+<div class="seg seg-2" role="tablist">
+<button class="seg-btn active" data-action="prodModo" data-modo="lista">Produtos</button>
+<button class="seg-btn" data-action="prodModo" data-modo="mov">Movimentações</button>
+</div>
+<div id="p-modo-lista">
 <div class="search-row">
 <input type="search" id="p-busca" placeholder="Buscar produto ou categoria" autocomplete="off" />
 </div>
@@ -80,6 +85,31 @@
 <span class="section-count" id="p-count"></span>
 </div>
 <div id="p-lista"></div>
+</div>
+<div id="p-modo-mov" hidden>
+<div class="chips" id="m-periodo">
+<button class="chip" data-action="movPeriodo" data-p="hoje">Hoje</button>
+<button class="chip" data-action="movPeriodo" data-p="7">7 dias</button>
+<button class="chip" data-action="movPeriodo" data-p="30">30 dias</button>
+<button class="chip" data-action="movPeriodo" data-p="tudo">Tudo</button>
+<button class="chip" data-action="movPeriodo" data-p="datas">Escolher datas</button>
+</div>
+<div class="form-row" id="m-datas" hidden>
+<div class="form-group"><label for="m-de">De</label><input type="date" id="m-de" /></div>
+<div class="form-group"><label for="m-ate">Até</label><input type="date" id="m-ate" /></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label for="m-produto">Produto</label><select id="m-produto"></select></div>
+<div class="form-group"><label for="m-tipo">Tipo</label><select id="m-tipo"></select></div>
+</div>
+<div class="m-barra">
+<button class="mini-link" id="m-ordem" data-action="movOrdem">Mais recentes primeiro ↓</button>
+<button class="mini-link" id="m-limpar" data-action="movLimpar" hidden>Limpar filtros</button>
+</div>
+<div class="pag-resumo m-resumo" id="m-resumo"></div>
+<div class="list-card" id="m-lista"></div>
+<button class="big-btn outline small" id="m-mais" data-action="movMais" hidden>Mostrar mais</button>
+</div>
 </section>
 <section class="tab-content" id="tab-venda">
 <div class="seg" role="tablist">
@@ -265,6 +295,32 @@ Relatórios
 </div>
 </div>
 </div>
+<div class="modal-bg" id="modal-ajuste">
+<div class="modal">
+<div class="modal-grip"></div>
+<div class="modal-section-label">Ajustar estoque</div>
+<div class="modal-title" id="aj-nome"></div>
+<div class="seg seg-2">
+<button class="seg-btn" data-action="ajusteSinal" data-sinal="-1">− Tirar</button>
+<button class="seg-btn" data-action="ajusteSinal" data-sinal="1">＋ Somar</button>
+</div>
+<label class="field-label">Quantidade</label>
+<div class="stepper stepper-lg">
+<button class="step-btn" data-action="ajusteQtd" data-dir="-1" aria-label="Diminuir">−</button>
+<input type="number" id="aj-qtd" value="1" min="1" inputmode="numeric" />
+<button class="step-btn" data-action="ajusteQtd" data-dir="1" aria-label="Aumentar">+</button>
+</div>
+<label class="field-label">Motivo</label>
+<div class="chips aj-motivos" id="aj-motivos"></div>
+<div class="form-group">
+<input type="text" id="aj-obs" placeholder="Ou escreva o motivo" maxlength="80" autocomplete="off" />
+</div>
+<div class="preview-box" id="aj-preview"></div>
+<div class="form-error" id="aj-erro"></div>
+<button class="big-btn roxo" id="aj-ok" data-action="salvarAjuste">Salvar ajuste</button>
+<button class="link-btn" data-action="fecharModais">Cancelar</button>
+</div>
+</div>
 <div class="modal-bg" id="modal-pags">
 <div class="modal">
 <div class="modal-grip"></div>
@@ -316,7 +372,14 @@ Relatórios
 <input type="number" id="mp-estoque" min="0" step="1" inputmode="numeric" placeholder="0" />
 </div>
 </div>
-<div class="modal-meta" id="mp-estoque-info"></div>
+<div class="estoque-box" id="mp-estoque-info" hidden>
+<div><span>Estoque atual</span><b id="mp-estoque-atual"></b></div>
+<div class="estoque-box-acoes">
+<button class="mini-btn" data-action="abrirAjuste">Ajustar estoque</button>
+<button class="mini-btn" data-action="verMovProduto">Ver movimentações</button>
+</div>
+<small>Para registrar compra do fornecedor, use a tela Entrada.</small>
+</div>
 <div class="form-error" id="mp-erro"></div>
 <div class="modal-actions">
 <button class="btn-cancel" data-action="fecharModais">Cancelar</button>
@@ -337,6 +400,6 @@ Relatórios
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
