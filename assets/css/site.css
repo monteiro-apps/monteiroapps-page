@@ -335,51 +335,77 @@ body:has(.galeria[open]) { overflow: hidden; }
   .esq-arte__selo { font-size: 10px; }
 }
 
-/* Página do Habitex (habitex-app/index.html) */
-.hx-hero { background: var(--grafite); color: var(--texto-escuro-suave); overflow: hidden; }
-.hx-hero .container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding-block: 64px; }
-.hx-hero h1 { color: var(--branco); font-size: clamp(34px, 5vw, 56px); margin: 18px 0 18px; }
-.hx-hero h1 span { color: var(--coral); }
-.hx-hero p { font-size: 18px; max-width: 560px; }
-.hx-app { display: inline-flex; align-items: center; gap: 12px; font: 600 15px var(--font-display); color: var(--branco); }
-.hx-app img { width: 48px; height: 48px; border-radius: 12px; }
-.hx-acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 28px; }
-.hx-play { padding-inline: 24px; }
-.hx-selos { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.hx-selos li { padding: 6px 12px; border-radius: var(--pilula); background: #2B2838; color: var(--lilas); font: 600 13px var(--font-body); }
-.hx-hero__telas { position: relative; height: 460px; }
-.hx-cel { position: absolute; top: 50%; width: auto; height: 92%; aspect-ratio: 540 / 1168; object-fit: cover; border: 6px solid #2B2838; border-radius: 28px; }
-.hx-cel--tras { right: 4%; transform: translateY(-50%) rotate(6deg); height: 82%; opacity: .9; }
-.hx-cel--frente { left: 8%; transform: translateY(-50%) rotate(-3deg); z-index: 2; }
-.hx-dores { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.hx-dores li { padding: 24px; border-radius: 24px; background: var(--branco); border: 1px solid var(--borda); display: flex; flex-direction: column; gap: 8px; }
-.hx-dores b { font: 700 20px var(--font-display); color: var(--grafite); letter-spacing: -0.02em; }
-.hx-dores b::after { content: ""; display: block; width: 32px; height: 3px; margin-top: 10px; border-radius: 3px; background: var(--coral); }
-.hx-funcao { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: center; padding-block: 28px; }
-.hx-funcao + .hx-funcao { border-top: 1px solid var(--borda); }
-.hx-funcao img { width: 100%; height: auto; border: 6px solid var(--grafite); border-radius: 28px; }
-.hx-funcao h3 { font-size: clamp(22px, 2.6vw, 28px); margin-bottom: 14px; }
-.hx-funcao ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
-.hx-funcao--inverte { grid-template-columns: 1fr 260px; }
-.hx-funcao--inverte img { order: 2; }
-.hx-passos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: p; }
-.hx-passos li { counter-increment: p; padding: 24px; border-radius: 24px; background: var(--branco); border: 1px solid var(--borda); display: flex; flex-direction: column; gap: 6px; }
-.hx-passos li::before { content: counter(p); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 8px; border-radius: 50%; background: var(--lavanda); color: var(--roxo-profundo); font: 700 18px var(--font-display); }
-.hx-passos b { font: 700 18px var(--font-display); color: var(--grafite); }
-.hx-final { background: var(--roxo); color: var(--lavanda); text-align: center; }
-.hx-final .container { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-block: 72px; }
-.hx-final img { border-radius: 18px; }
-.hx-final h2 { color: var(--branco); font-size: clamp(28px, 4vw, 42px); }
-.hx-final p { font-size: 18px; margin-bottom: 8px; }
-@media (max-width: 880px) {
-  .hx-hero .container { grid-template-columns: 1fr; padding-block: 48px 24px; }
-  .hx-hero__telas { height: 380px; }
-  .hx-dores, .hx-passos { grid-template-columns: 1fr; }
-  .hx-funcao, .hx-funcao--inverte { grid-template-columns: 1fr; gap: 24px; }
-  .hx-funcao img, .hx-funcao--inverte img { order: 0; width: 220px; margin-inline: auto; }
-}
-@media (max-width: 640px) {
-  .hx-hero__telas { height: 320px; }
-  .hx-play { width: 100%; }
-  .hx-acoes { align-items: stretch; }
+/* Página do Habitex (habitex-app/index.html): tela única no estilo "página de download" (aprovada em 12/12/2026) */
+.hx-pagina { min-height: 100vh; display: flex; flex-direction: column; line-height: 1.55; }
+.hx-topo { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 32px 0; display: flex; align-items: center; justify-content: space-between; }
+.hx-marca { display: inline-flex; align-items: center; gap: 10px; font: 700 20px var(--font-display); color: var(--grafite); letter-spacing: -0.02em; text-decoration: none; }
+.hx-marca img { width: 36px; height: 36px; border-radius: 10px; }
+
+.hx-main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 20px 32px 40px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+
+/* Selos no lugar das notas de avaliação (o Habitex ainda não tem avaliações para mostrar) */
+.hx-selos { display: flex; align-items: center; margin-bottom: 22px; }
+.hx-selo { display: flex; flex-direction: column; align-items: center; padding: 0 22px; }
+.hx-selo:first-child { padding-left: 0; }
+.hx-selo + .hx-selo { border-left: 1px solid var(--borda); }
+.hx-selo b { font: 800 21px/1.1 var(--font-display); color: var(--grafite); letter-spacing: -0.03em; }
+.hx-selo span { font-size: 13px; color: var(--ardosia); }
+
+.hx-main h1 { margin: 0 0 18px; font: 800 clamp(36px, 4.1vw, 54px)/1.06 var(--font-display); color: var(--grafite); letter-spacing: -0.045em; }
+.hx-main h1 em { font-style: normal; color: var(--roxo); }
+.hx-sub { max-width: 460px; margin: 0 0 26px; font-size: 18px; }
+
+.hx-lojas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.hx-loja { display: inline-flex; align-items: center; gap: 12px; min-width: 190px; min-height: 44px; padding: 12px 22px 12px 18px; border-radius: 16px; background: var(--grafite); color: var(--branco); text-decoration: none; }
+a.hx-loja:hover { background: var(--roxo-profundo); }
+.hx-loja svg { width: 28px; height: 28px; flex: none; }
+.hx-loja small { display: block; font-size: 12px; line-height: 1.2; opacity: .8; }
+.hx-loja strong { display: block; font: 700 19px/1.2 var(--font-display); letter-spacing: -0.02em; }
+.hx-loja--breve { background: transparent; color: var(--grafite); border: 1.5px dashed var(--lilas); cursor: default; }
+.hx-loja--breve small { color: var(--roxo); opacity: 1; font-weight: 700; }
+
+.hx-qr { display: inline-flex; align-items: center; gap: 16px; padding: 10px 18px 10px 10px; border-radius: 18px; background: var(--branco); border: 1px solid var(--borda); }
+.hx-qr img { width: 68px; height: 68px; border-radius: 8px; image-rendering: pixelated; }
+.hx-qr p { margin: 0; max-width: 220px; font-size: 14px; color: var(--ardosia); }
+
+/* Cartão da direita: o "cenário" do app, em roxo chapado */
+.hx-cena { position: relative; width: 100%; max-width: 560px; justify-self: end; aspect-ratio: 1 / 1.04; border-radius: 36px; background: var(--roxo); overflow: hidden; }
+.hx-bola { position: absolute; border-radius: 50%; }
+.hx-bola--1 { width: 78%; aspect-ratio: 1; background: #6A4BEA; left: -18%; bottom: -26%; }
+.hx-bola--2 { width: 46%; aspect-ratio: 1; background: var(--roxo-profundo); right: -14%; top: -12%; }
+.hx-bola--3 { width: 9%; aspect-ratio: 1; background: var(--coral); right: 13%; bottom: 13%; }
+.hx-cel { position: absolute; width: 39%; padding: 7px; border-radius: 40px; background: var(--grafite); }
+.hx-cel img { width: 100%; height: auto; border-radius: 33px; }
+.hx-cel--tras { right: 10%; top: 14%; transform: rotate(7deg); width: 34%; }
+.hx-cel--frente { left: 15%; top: 9%; transform: rotate(-4deg); }
+.hx-aviso { position: absolute; left: 7%; bottom: 9%; width: 62%; white-space: nowrap; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--branco); transform: rotate(-2deg); line-height: 1.55; }
+.hx-aviso img { width: 40px; height: 40px; border-radius: 10px; }
+.hx-aviso small { display: block; font: 700 11px var(--font-body); letter-spacing: .06em; color: var(--ardosia); }
+.hx-aviso b { display: block; font: 700 16px/1.25 var(--font-display); color: var(--grafite); }
+.hx-aviso i { margin-left: auto; align-self: flex-start; font-style: normal; font-size: 12px; color: var(--ardosia); }
+
+.hx-legal { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 32px 22px; font-size: 13px; color: var(--ardosia); }
+.hx-legal a { text-decoration: underline; text-underline-offset: 2px; }
+.hx-legal a:hover { color: var(--roxo); }
+
+@media (max-width: 860px) {
+  /* Celular: logo no centro, imagem primeiro, depois título, botões, destaques e frase */
+  .hx-topo { padding: 20px 20px 0; justify-content: center; }
+  .hx-main { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 22px 20px 36px; text-align: center; }
+  .hx-main > section { display: contents; }
+  .hx-cena { order: 0; margin-bottom: 26px; justify-self: stretch; max-width: none; }
+  .hx-main h1 { order: 1; font-size: 34px; }
+  .hx-lojas { order: 2; margin-bottom: 22px; flex-direction: column; }
+  .hx-selos { order: 3; justify-content: center; margin-bottom: 16px; }
+  .hx-sub { order: 4; margin: 0 auto; font-size: 17px; }
+  .hx-selo, .hx-selo:first-child { padding: 0 14px; }
+  .hx-selo b { font-size: 18px; }
+  .hx-loja { width: 100%; justify-content: center; }
+  .hx-legal { padding: 0 20px 24px; text-align: center; }
+  .hx-qr { display: none; } /* no celular o QR não faz sentido */
+  .hx-cel { border-radius: 30px; padding: 5px; }
+  .hx-cel img { border-radius: 25px; }
+  .hx-aviso { padding: 10px 12px; width: 80%; text-align: left; }
+  .hx-aviso img { width: 32px; height: 32px; }
+  .hx-aviso b { font-size: 14px; }
 }
