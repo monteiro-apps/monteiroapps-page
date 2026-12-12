@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235532E0'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='bold' font-size='34' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=12" />
+<link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
 <div id="app">
@@ -33,6 +33,7 @@
 </div>
 <main class="content" id="content">
 <section class="tab-content active" id="tab-inicio">
+<div class="col-a">
 <div class="hero-card" data-action="verVendasHoje" role="button" tabindex="0">
 <div class="hero-label">Vendas de hoje <span class="hero-link">ver lista ›</span></div>
 <div class="hero-val" id="i-vendas-dia">R$ 0,00</div>
@@ -50,6 +51,8 @@
 <div class="resumo-nota" id="i-margem"></div>
 <div class="resumo-nota" id="i-compras"></div>
 </div>
+</div>
+<div class="col-b">
 <div class="quick-actions">
 <button class="big-btn coral" data-action="goTab" data-tab="venda">
 <span class="big-btn-icon">＋</span> Registrar venda
@@ -71,6 +74,7 @@
 <span class="section-count" id="i-baixo-count"></span>
 </div>
 <div id="i-estoque-baixo"></div>
+</div>
 </section>
 <section class="tab-content" id="tab-produtos">
 <div class="seg seg-2" role="tablist">
@@ -150,6 +154,7 @@
 <button class="seg-btn" data-action="gastoModo" data-modo="desp">Despesas</button>
 </div>
 <div id="e-modo-merc">
+<div class="col-a">
 <div class="form-card">
 <div class="form-title">Compra do fornecedor</div>
 <div class="form-group">
@@ -175,8 +180,11 @@
 <div class="preview-box" id="e-preview"></div>
 <button class="big-btn roxo" data-action="registrarEntrada">Registrar entrada</button>
 </div>
+</div>
+<div class="col-b">
 <div class="section-head"><span>Entradas recentes</span></div>
 <div class="list-card" id="e-lista"></div>
+</div>
 </div>
 <div id="e-modo-desp" hidden>
 <div class="cards-row">
@@ -279,12 +287,15 @@
 </label>
 <button class="step-btn" id="f-prox" data-action="fechDia" data-dir="1" aria-label="Próximo dia">›</button>
 </div>
+<div class="col-a">
 <div class="hero-card fech-hero">
 <div class="hero-label">Resultado estimado do dia</div>
 <div class="hero-val" id="f-resultado">R$ 0,00</div>
 <div class="hero-meta" id="f-hero-meta"></div>
 </div>
 <div class="conta-card" id="f-conta"></div>
+</div>
+<div class="col-b">
 <div class="section-head"><span>Por forma de pagamento</span><span class="section-count" id="f-pag-total"></span></div>
 <div class="list-card" id="f-pags"></div>
 <div class="section-head"><span>Vendas do dia</span><span class="section-count" id="f-vendas-n"></span></div>
@@ -294,6 +305,7 @@
 <div class="section-head"><span>Fechamentos anteriores</span></div>
 <div class="list-card" id="f-anteriores"></div>
 <button class="big-btn outline small" id="f-mais" data-action="fechMais" hidden>Ver mais dias</button>
+</div>
 </div>
 </section>
 <footer class="footer">Feito por <strong>Monteiro Apps</strong> · © 2026, uso exclusivo para teste</footer>
@@ -506,6 +518,6 @@ Relatórios
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="script.js?v=12"></script>
+<script src="script.js?v=13"></script>
 </body>
 </html>
