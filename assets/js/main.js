@@ -199,6 +199,14 @@
         ? fetch(planilha, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(espera)) })
         : fetch(espera.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(espera) })
             .then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) !== 'true') throw new Error('falha'); }); });
+      // Cópia da inscrição para o painel (Métricas). Se falhar, a planilha continua valendo.
+      try {
+        var lead = new URLSearchParams(new FormData(espera));
+        lead.set('origem', 'esquadrao_espera');
+        var utm = new URLSearchParams(location.search).get('utm_source');
+        if (utm) lead.set('utm_source', utm);
+        fetch('https://adm.monteiroapps.com.br/api/leads', { method: 'POST', body: lead, keepalive: true }).catch(function () {});
+      } catch (erro) { /* navegador antigo: segue só com a planilha */ }
       envio
         .then(function () {
           esperaAviso.textContent = 'Pronto! Você está na lista. Eu te aviso quando abrir.';
